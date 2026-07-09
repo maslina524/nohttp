@@ -98,6 +98,18 @@ extern "C" fn main() -> i32 {
         ErrorCode::lastws().panic()
     }
 
+    // Accept Messages
+    let mut client_addr: SOCKADDR_IN = unsafe { mem::zeroed() };
+    let mut len_client_addr = size_of::<SOCKADDR_IN>() as i32;
+    let client_socket = unsafe { accept(
+        socket, 
+        &mut client_addr as *mut _ as *mut SOCKADDR,  
+        &mut len_client_addr as *mut i32
+    ) };
+    if client_socket == INVALID_SOCKET {
+        ErrorCode::lastws().panic()
+    }
+
     println!("Hello World!");
     return 0;
 }

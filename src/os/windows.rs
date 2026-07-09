@@ -68,6 +68,7 @@ link!("kernel32" "system" fn SetConsoleOutputCP(wcodepageid : u32) -> BOOL);
 link!("ws2_32" "system" fn WSAGetLastError() -> WSA_ERROR);
 link!("ws2_32" "system" fn WSAStartup(wversionrequested : u16, lpwsadata : *mut WSADATA) -> i32);
 link!("kernel32" "system" fn WriteFile(hfile : HANDLE, lpbuffer : *const u8, nnumberofbytestowrite : u32, lpnumberofbyteswritten : *mut u32, lpoverlapped : *mut OVERLAPPED) -> BOOL);
+link!("ws2_32" "system" fn accept(s : SOCKET, addr : *mut SOCKADDR, addrlen : *mut i32) -> SOCKET);
 link!("ws2_32" "system" fn bind(s : SOCKET, name : *const SOCKADDR, namelen : i32) -> i32);
 link!("ws2_32" "system" fn htons(hostshort : u16) -> u16);
 link!("ws2_32" "system" fn listen(s : SOCKET, backlog : i32) -> i32);
