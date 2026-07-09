@@ -3,6 +3,8 @@
 
 use core::mem;
 
+use alloc::{format, vec};
+
 use crate::os::error::ErrorCode;
 use crate::os::windows::*;
 
@@ -101,22 +103,62 @@ extern "C" fn main() -> i32 {
     // Accept Messages
     let mut client_addr: SOCKADDR_IN = unsafe { mem::zeroed() };
     let mut len_client_addr = size_of::<SOCKADDR_IN>() as i32;
-    let client_socket = unsafe { accept(
-        server_socket, 
-        &mut client_addr as *mut _ as *mut SOCKADDR,  
-        &mut len_client_addr as *mut i32
-    ) };
-    if client_socket == INVALID_SOCKET {
-        ErrorCode::lastws().panic()
+
+    let mut buf = [0u8; 4096];
+    let mut bytes_received: i32;
+
+    loop {
+        let client_socket = unsafe { accept(
+            server_socket, 
+            &mut client_addr as *mut _ as *mut SOCKADDR,  
+            &mut len_client_addr as *mut i32
+        ) };
+        if client_socket == INVALID_SOCKET {
+            ErrorCode::lastws().panic()
+        }
+
+        bytes_received = unsafe { recv(
+            client_socket,
+            &mut buf as *mut u8,
+            4096 - 1,
+            0
+        ) };
+
+        if bytes_received <= 0 {
+            // Close Sockets
+            unsafe { closesocket(client_socket) };
+            unsafe { closesocket(server_socket) };
+            unsafe { WSACleanup() };
+            break;
+        }
+
+        buf[bytes_received as usize] = b'\0';
+        println!("Bytes received: {bytes_received}");
+
+        let body = "<h1>Hello!</h1>";
+        let response = format!(
+            "HTTP/1.1 200 OK\r\n\
+            Content-Type: text/html\r\n\
+            Content-Length: {}\r\n\
+            Connection: close\r\n\
+            \r\n\
+            {}",
+            body.len(),
+            body
+        );
+
+        let sended = unsafe { send(
+            client_socket,
+            response.as_ptr(), 
+            response.len() as i32, 
+            0
+        ) };
+        if sended < 0 {
+            ErrorCode::lastws().panic()
+        } else {
+            println!("Bytes sended: {sended}\nContent:\n{response}");
+        }
     }
 
-    // loop ...
-
-    // Close Sockets
-    unsafe { closesocket(client_socket) };
-    unsafe { closesocket(server_socket) };
-    unsafe { WSACleanup() };
-
-    println!("Hello World!");
     return 0;
 }

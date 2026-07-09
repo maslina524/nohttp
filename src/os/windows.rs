@@ -74,6 +74,8 @@ link!("ws2_32" "system" fn bind(s : SOCKET, name : *const SOCKADDR, namelen : i3
 link!("ws2_32" "system" fn closesocket(s : SOCKET) -> i32);
 link!("ws2_32" "system" fn htons(hostshort : u16) -> u16);
 link!("ws2_32" "system" fn listen(s : SOCKET, backlog : i32) -> i32);
+link!("ws2_32" "system" fn recv(s : SOCKET, buf : PSTR, len : i32, flags : SEND_RECV_FLAGS) -> i32);
+link!("ws2_32" "system" fn send(s : SOCKET, buf : PCSTR, len : i32, flags : SEND_RECV_FLAGS) -> i32);
 link!("ws2_32" "system" fn socket(af : i32, r#type : WINSOCK_SOCKET_TYPE, protocol : i32) -> SOCKET);
 pub type ADDRESS_FAMILY = u16;
 pub type BOOL = i32;
@@ -110,8 +112,10 @@ pub struct OVERLAPPED_0_0 {
     pub Offset: u32,
     pub OffsetHigh: u32,
 }
+pub type PCSTR = *const u8;
 pub type PSTR = *mut u8;
 pub type PWSTR = *mut u16;
+pub type SEND_RECV_FLAGS = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SOCKADDR {
