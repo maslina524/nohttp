@@ -1,6 +1,9 @@
 #![no_std]
 #![no_main]
 
+use crate::os::error::ErrorCode;
+use crate::os::windows::*;
+
 mod os;
 
 extern crate alloc;
@@ -28,8 +31,23 @@ mod panic_impl {
     }
 }
 
+const fn makeword(a: u8, b: u8) -> u16 {
+    a as u16 | (b as u16) << 8
+}
+
 #[unsafe(no_mangle)]
 extern "C" fn main() -> i32 {
+    // Init Winsock
+    let mut ws_data = WSADATA::default();
+    let ret = unsafe { WSAStartup(
+        makeword(2, 2), 
+        &mut ws_data
+    ) };
+
+    if ret != 0 {
+        ErrorCode::new(ret as u32).panic();
+    }
+
     println!("Hello World!");
     return 0;
 }
