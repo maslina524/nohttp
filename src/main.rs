@@ -39,6 +39,7 @@ const IPPROTO_TCP: i32 = 6;
 const INVALID_SOCKET: usize = usize::MAX;
 const INADDR_ANY: u32 = 0x00000000;
 const SOCKET_ERROR: i32 = -1;
+const SOMAXCONN: i32 = 0x7FFFFFFF;
 
 const fn makeword(a: u8, b: u8) -> u16 {
     a as u16 | (b as u16) << 8
@@ -83,6 +84,15 @@ extern "C" fn main() -> i32 {
         socket, 
         &server_addr as *const _ as *const SOCKADDR, 
         size_of::<SOCKADDR_IN>() as i32
+    ) };
+    if ret == SOCKET_ERROR {
+        ErrorCode::lastws().panic()
+    }
+
+    // Listen
+    let ret = unsafe { listen(
+        socket,
+        SOMAXCONN
     ) };
     if ret == SOCKET_ERROR {
         ErrorCode::lastws().panic()
