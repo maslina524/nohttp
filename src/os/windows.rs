@@ -26,8 +26,10 @@ link!("kernel32" "system" fn GetStdHandle(nstdhandle : STD_HANDLE) -> HANDLE);
 link!("kernel32" "system" fn HeapAlloc(hheap : HANDLE, dwflags : HEAP_FLAGS, dwbytes : usize) -> *mut core::ffi::c_void);
 link!("kernel32" "system" fn HeapFree(hheap : HANDLE, dwflags : HEAP_FLAGS, lpmem : *const core::ffi::c_void) -> BOOL);
 link!("kernel32" "system" fn SetConsoleOutputCP(wcodepageid : u32) -> BOOL);
+link!("ws2_32" "system" fn WSAGetLastError() -> WSA_ERROR);
 link!("ws2_32" "system" fn WSAStartup(wversionrequested : u16, lpwsadata : *mut WSADATA) -> i32);
 link!("kernel32" "system" fn WriteFile(hfile : HANDLE, lpbuffer : *const u8, nnumberofbytestowrite : u32, lpnumberofbyteswritten : *mut u32, lpoverlapped : *mut OVERLAPPED) -> BOOL);
+link!("ws2_32" "system" fn socket(af : i32, r#type : WINSOCK_SOCKET_TYPE, protocol : i32) -> SOCKET);
 pub type BOOL = i32;
 pub type FORMAT_MESSAGE_OPTIONS = u32;
 pub type HANDLE = *mut core::ffi::c_void;
@@ -64,8 +66,10 @@ pub struct OVERLAPPED_0_0 {
 }
 pub type PSTR = *mut u8;
 pub type PWSTR = *mut u16;
+pub type SOCKET = usize;
 pub type STD_HANDLE = u32;
 pub type WIN32_ERROR = u32;
+pub type WINSOCK_SOCKET_TYPE = i32;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -110,3 +114,4 @@ impl Default for WSADATA {
         unsafe { core::mem::zeroed() }
     }
 }
+pub type WSA_ERROR = i32;

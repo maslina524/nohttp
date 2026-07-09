@@ -20,6 +20,11 @@ impl ErrorCode {
         Self::new(code)
     }
 
+    pub fn lastws() -> Self {
+        let code = unsafe { WSAGetLastError() };
+        Self::new(code as u32)
+    }
+
     pub fn code(&self) -> u32 {
         self.0
     }
