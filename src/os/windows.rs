@@ -18,6 +18,45 @@ macro_rules! link {
     )
 }
 
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct SOCKADDR_IN {
+    pub sin_family: u16,
+    pub sin_port: u16,
+    pub sin_addr: IN_ADDR,
+    pub sin_zero: [u8; 8],
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct IN_ADDR {
+    pub S_un: IN_ADDR_UNION,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union IN_ADDR_UNION {
+    pub S_un_b: S_UN_B,
+    pub S_un_w: S_UN_W,
+    pub S_addr: u32,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct S_UN_B {
+    pub s_b1: u8,
+    pub s_b2: u8,
+    pub s_b3: u8,
+    pub s_b4: u8,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct S_UN_W {
+    pub s_w1: u16,
+    pub s_w2: u16,
+}
+
 link!("kernel32" "system" fn ExitProcess(uexitcode : u32) -> !);
 link!("kernel32" "system" fn FormatMessageW(dwflags : FORMAT_MESSAGE_OPTIONS, lpsource : *const core::ffi::c_void, dwmessageid : u32, dwlanguageid : u32, lpbuffer : PWSTR, nsize : u32, arguments : *const *const i8) -> u32);
 link!("kernel32" "system" fn GetLastError() -> WIN32_ERROR);
@@ -29,7 +68,10 @@ link!("kernel32" "system" fn SetConsoleOutputCP(wcodepageid : u32) -> BOOL);
 link!("ws2_32" "system" fn WSAGetLastError() -> WSA_ERROR);
 link!("ws2_32" "system" fn WSAStartup(wversionrequested : u16, lpwsadata : *mut WSADATA) -> i32);
 link!("kernel32" "system" fn WriteFile(hfile : HANDLE, lpbuffer : *const u8, nnumberofbytestowrite : u32, lpnumberofbyteswritten : *mut u32, lpoverlapped : *mut OVERLAPPED) -> BOOL);
+link!("ws2_32" "system" fn bind(s : SOCKET, name : *const SOCKADDR, namelen : i32) -> i32);
+link!("ws2_32" "system" fn htons(hostshort : u16) -> u16);
 link!("ws2_32" "system" fn socket(af : i32, r#type : WINSOCK_SOCKET_TYPE, protocol : i32) -> SOCKET);
+pub type ADDRESS_FAMILY = u16;
 pub type BOOL = i32;
 pub type FORMAT_MESSAGE_OPTIONS = u32;
 pub type HANDLE = *mut core::ffi::c_void;
@@ -66,6 +108,17 @@ pub struct OVERLAPPED_0_0 {
 }
 pub type PSTR = *mut u8;
 pub type PWSTR = *mut u16;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct SOCKADDR {
+    pub sa_family: ADDRESS_FAMILY,
+    pub sa_data: [i8; 14],
+}
+impl Default for SOCKADDR {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
 pub type SOCKET = usize;
 pub type STD_HANDLE = u32;
 pub type WIN32_ERROR = u32;

@@ -1,6 +1,8 @@
 #![no_std]
 #![no_main]
 
+use core::mem;
+
 use crate::os::error::ErrorCode;
 use crate::os::windows::*;
 
@@ -35,6 +37,8 @@ const AF_INET: i32 = 2;
 const SOCK_STREAM: i32 = 1;
 const IPPROTO_TCP: i32 = 6;
 const INVALID_SOCKET: usize = usize::MAX;
+const INADDR_ANY: u32 = 0x00000000;
+const SOCKET_ERROR: i32 = -1;
 
 const fn makeword(a: u8, b: u8) -> u16 {
     a as u16 | (b as u16) << 8
@@ -61,6 +65,27 @@ extern "C" fn main() -> i32 {
     ) };
     if socket == INVALID_SOCKET {
         ErrorCode::new(ret as u32).panic();
+    }
+
+    // Bind
+    let server_addr = SOCKADDR_IN {
+        sin_family: AF_INET as u16,
+        sin_port: unsafe { htons(8080) },
+        sin_addr: IN_ADDR {
+            S_un: IN_ADDR_UNION {
+                S_addr: INADDR_ANY
+            }
+        },
+        sin_zero: unsafe { mem::zeroed() }
+    };
+
+    let ret = unsafe { bind(
+        socket, 
+        &server_addr as *const _ as *const SOCKADDR, 
+        size_of::<SOCKADDR_IN>() as i32
+    ) };
+    if ret == SOCKET_ERROR {
+        ErrorCode::lastws().panic()
     }
 
     println!("Hello World!");
