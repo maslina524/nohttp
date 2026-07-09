@@ -1,0 +1,6 @@
+/target
+/win-gen
+/test
+Cargo.lock
+wingen.ps1
+linesum.ps1
