@@ -59,12 +59,12 @@ extern "C" fn main() -> i32 {
     }
 
     // Create Socket
-    let socket = unsafe { socket(
+    let server_socket = unsafe { socket(
         AF_INET, 
         SOCK_STREAM, 
         IPPROTO_TCP
     ) };
-    if socket == INVALID_SOCKET {
+    if server_socket == INVALID_SOCKET {
         ErrorCode::new(ret as u32).panic();
     }
 
@@ -81,7 +81,7 @@ extern "C" fn main() -> i32 {
     };
 
     let ret = unsafe { bind(
-        socket, 
+        server_socket, 
         &server_addr as *const _ as *const SOCKADDR, 
         size_of::<SOCKADDR_IN>() as i32
     ) };
@@ -91,7 +91,7 @@ extern "C" fn main() -> i32 {
 
     // Listen
     let ret = unsafe { listen(
-        socket,
+        server_socket,
         SOMAXCONN
     ) };
     if ret == SOCKET_ERROR {
@@ -102,13 +102,20 @@ extern "C" fn main() -> i32 {
     let mut client_addr: SOCKADDR_IN = unsafe { mem::zeroed() };
     let mut len_client_addr = size_of::<SOCKADDR_IN>() as i32;
     let client_socket = unsafe { accept(
-        socket, 
+        server_socket, 
         &mut client_addr as *mut _ as *mut SOCKADDR,  
         &mut len_client_addr as *mut i32
     ) };
     if client_socket == INVALID_SOCKET {
         ErrorCode::lastws().panic()
     }
+
+    // loop ...
+
+    // Close Sockets
+    unsafe { closesocket(client_socket) };
+    unsafe { closesocket(server_socket) };
+    unsafe { WSACleanup() };
 
     println!("Hello World!");
     return 0;
