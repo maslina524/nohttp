@@ -31,6 +31,11 @@ mod panic_impl {
     }
 }
 
+const AF_INET: i32 = 2;
+const SOCK_STREAM: i32 = 1;
+const IPPROTO_TCP: i32 = 6;
+const INVALID_SOCKET: usize = usize::MAX;
+
 const fn makeword(a: u8, b: u8) -> u16 {
     a as u16 | (b as u16) << 8
 }
@@ -45,6 +50,16 @@ extern "C" fn main() -> i32 {
     ) };
 
     if ret != 0 {
+        ErrorCode::new(ret as u32).panic();
+    }
+
+    // Create Socket
+    let socket = unsafe { socket(
+        AF_INET, 
+        SOCK_STREAM, 
+        IPPROTO_TCP
+    ) };
+    if socket == INVALID_SOCKET {
         ErrorCode::new(ret as u32).panic();
     }
 
